@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import type { ScoringConfig } from "../shared/types";
+import { missionDefaults } from "../shared/mission";
 
 dotenv.config();
 
@@ -29,6 +30,8 @@ export const config = {
   adminPasswordHash: process.env.ADMIN_PASSWORD_HASH,
   gameDurationSeconds: toNumber(process.env.GAME_DURATION_SECONDS, 3600),
   uploadDir: process.env.UPLOAD_DIR ?? "uploads",
+  claimRadiusMeters: toNumber(process.env.CLAIM_RADIUS_METERS, missionDefaults.claimRadiusMeters),
+  maxGpsAccuracyMeters: toNumber(process.env.MAX_GPS_ACCURACY_METERS, missionDefaults.maxGpsAccuracyMeters),
   scoring
 };
 

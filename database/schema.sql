@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS objects (
   position_y NUMERIC(5,2) NOT NULL DEFAULT 50,
   latitude NUMERIC(9,6) NOT NULL DEFAULT 35.504700,
   longitude NUMERIC(9,6) NOT NULL DEFAULT 11.062200,
-  claim_radius_meters INTEGER NOT NULL DEFAULT 25,
+  claim_radius_meters INTEGER NOT NULL DEFAULT 13,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (game_id, slug)
@@ -76,7 +76,16 @@ END $$;
 
 ALTER TABLE objects ADD COLUMN IF NOT EXISTS latitude NUMERIC(9,6) NOT NULL DEFAULT 35.504700;
 ALTER TABLE objects ADD COLUMN IF NOT EXISTS longitude NUMERIC(9,6) NOT NULL DEFAULT 11.062200;
-ALTER TABLE objects ADD COLUMN IF NOT EXISTS claim_radius_meters INTEGER NOT NULL DEFAULT 25;
+ALTER TABLE objects ADD COLUMN IF NOT EXISTS claim_radius_meters INTEGER NOT NULL DEFAULT 13;
+-- Existing stock objects used the previous 25m default. Preserve deliberate per-object
+-- overrides while bringing those seven shipped artifacts down to the new 13m mission radius.
+UPDATE objects
+SET claim_radius_meters = 13
+WHERE claim_radius_meters = 25
+  AND name IN (
+    'Fatimid Gold Dinar', 'Skifa el Kahla Gate', 'Fishing Net', 'Olive Oil Amphora',
+    'Medina Door Knocker', 'Ottoman Tile Fragment', 'Sea Silk Textile'
+  );
 
 CREATE TABLE IF NOT EXISTS achievements (
   id TEXT PRIMARY KEY,

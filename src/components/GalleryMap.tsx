@@ -8,12 +8,18 @@ export function GalleryMap({
   mapUrl,
   objects,
   admin = false,
-  onObjectMove
+  onObjectMove,
+  selectedObjectId,
+  onSelectObject,
+  missionId
 }: {
   mapUrl: string;
   objects: Array<PublicObject | AdminObject>;
   admin?: boolean;
   onObjectMove?: (object: AdminObject, positionX: number, positionY: number) => void;
+  selectedObjectId?: string;
+  onSelectObject?: (object: PublicObject) => void;
+  missionId?: string;
 }) {
   const [zoom, setZoom] = useState(1);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -87,15 +93,18 @@ export function GalleryMap({
             ))
           : objects
               .filter((object) => object.status !== "found")
-              .map((object, index) => (
-                <span
+              .map((object) => (
+                <button
                   key={object.id}
-                  className="absolute h-3 w-3 rounded-full bg-gold/75 shadow-glow"
+                  type="button"
+                  onClick={() => onSelectObject?.(object)}
+                  className={`absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/80 shadow-glow transition ${object.id === missionId ? "bg-cyan ring-8 ring-cyan/20" : object.id === selectedObjectId ? "bg-gold ring-4 ring-gold/30" : object.status === "available" ? "bg-blue-400" : "bg-ivory/65"}`}
                   style={{
-                    left: `${18 + ((index * 17) % 66)}%`,
-                    top: `${22 + ((index * 23) % 48)}%`
+                    left: `${object.positionX}%`,
+                    top: `${object.positionY}%`
                   }}
-                  aria-hidden="true"
+                  aria-label={`Select ${object.name}`}
+                  title={object.name}
                 />
               ))}
       </div>

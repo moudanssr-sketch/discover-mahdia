@@ -12,7 +12,7 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background: #07111f;
+  background: #020817;
 }
 
 * {
@@ -27,7 +27,7 @@ html {
 body {
   min-height: 100%;
   margin: 0;
-  background: #07111f;
+  background: #020817;
   color: #f5f0df;
 }
 
@@ -44,7 +44,7 @@ img {
 }
 
 ::selection {
-  background: rgba(217, 173, 79, 0.35);
+  background: rgba(34, 211, 238, 0.35);
 }
 
 .scanline {
@@ -55,6 +55,27 @@ img {
 .map-mask {
   mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
 }
+
+.hud-panel {
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 0.75rem;
+  background: linear-gradient(145deg, rgba(8, 29, 55, 0.84), rgba(2, 8, 23, 0.88));
+  box-shadow: inset 0 0 30px rgba(34, 211, 238, 0.04), 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.hud-label { color: #67e8f9; font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+
+.radar-screen {
+  background: repeating-radial-gradient(circle, rgba(103,232,249,.19) 0 1px, transparent 1px 25%), linear-gradient(90deg, transparent 49.6%, rgba(103,232,249,.22) 50%, transparent 50.4%), linear-gradient(transparent 49.6%, rgba(103,232,249,.22) 50%, transparent 50.4%), #06152b;
+}
+
+.radar-sweep { position:absolute; inset:-50%; background: conic-gradient(from 0deg, rgba(34,211,238,.32), transparent 18deg 360deg); animation: radar-scan 4s linear infinite; transform-origin:center; }
+.radar-target { box-shadow: 0 0 14px currentColor; transition: transform .2s ease, box-shadow .2s ease; }
+.radar-target:hover { transform: translate(-50%, -50%) scale(1.25); }
+
+@keyframes radar-scan { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { .radar-sweep { animation: none; } }
 
 @layer components {
   .admin-input {

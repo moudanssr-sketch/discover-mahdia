@@ -93,6 +93,8 @@ const toPublicObject = (object: AdminObject): PublicObject => ({
   latitude: object.latitude,
   longitude: object.longitude,
   claimRadiusMeters: object.claimRadiusMeters,
+  positionX: object.positionX,
+  positionY: object.positionY,
   reservedPlayerId: object.reservedPlayerId,
   foundPlayerId: object.foundPlayerId,
   foundAt: object.foundAt
@@ -303,17 +305,25 @@ export class MemoryStore implements GameStore {
     return response;
   }
 
-  async claimCurrentMission(playerId: string, location: ClaimLocation) {
+  async claimCurrentMission(playerId: string, location: ClaimLocation): Promise<ValidationResponse> {
     const player = this.requirePlayer(playerId);
     const mission = this.objects.find((object) => object.id === player.currentObjectId);
     if (!mission) {
       const response: ValidationFailure = {
-        ok: false,
+        ok: false as const,
         reason: "No virtual object is ready to claim.",
         penalty: 0,
         state: await this.getState()
       };
       return response;
+    }
+    if (location.accuracy !== undefined && location.accuracy > config.maxGpsAccuracyMeters) {
+      return {
+        ok: false as const,
+        reason: `GPS accuracy is ${Math.round(location.accuracy)}m. Wait for a reading within ${config.maxGpsAccuracyMeters}m.`,
+        penalty: 0,
+        state: await this.getState()
+      };
     }
     const distance = distanceMeters(location, mission);
     if (distance > mission.claimRadiusMeters) {
@@ -831,7 +841,7 @@ export class PostgresStore implements GameStore {
     }
   }
 
-  async claimCurrentMission(playerId: string, location: ClaimLocation) {
+  async claimCurrentMission(playerId: string, location: ClaimLocation): Promise<ValidationResponse> {
     const game = await this.ensureGame();
     const result = await this.pool.query(
       `SELECT o.qr_token, o.latitude, o.longitude, o.claim_radius_meters
@@ -849,6 +859,14 @@ export class PostgresStore implements GameStore {
         state: await this.getState()
       };
       return response;
+    }
+    if (location.accuracy !== undefined && location.accuracy > config.maxGpsAccuracyMeters) {
+      return {
+        ok: false,
+        reason: `GPS accuracy is ${Math.round(location.accuracy)}m. Wait for a reading within ${config.maxGpsAccuracyMeters}m.`,
+        penalty: 0,
+        state: await this.getState()
+      };
     }
     const distance = distanceMeters(location, {
       latitude: Number(result.rows[0].latitude),
@@ -1337,7 +1355,7 @@ export class PostgresStore implements GameStore {
       positionY: Number(row.position_y ?? 50),
       latitude: Number(row.latitude ?? 35.5047),
       longitude: Number(row.longitude ?? 11.0622),
-      claimRadiusMeters: Number(row.claim_radius_meters ?? 25)
+      claimRadiusMeters: Number(row.claim_radius_meters ?? config.claimRadiusMeters)
     };
   }
 

@@ -1,35 +1,29 @@
 import { Compass, Radar, Sparkles, View } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ClaimLocation, PublicObject } from "../../shared/types";
+import { missionDefaults } from "../../shared/mission";
 import { LinkButton, PrimaryButton, ProgressBar } from "./ui";
-
-const distanceMeters = (from: ClaimLocation, to: { latitude: number; longitude: number }) => {
-  const earthRadiusMeters = 6371000;
-  const toRadians = (value: number) => (value * Math.PI) / 180;
-  const deltaLatitude = toRadians(to.latitude - from.latitude);
-  const deltaLongitude = toRadians(to.longitude - from.longitude);
-  const fromLatitude = toRadians(from.latitude);
-  const toLatitude = toRadians(to.latitude);
-  const haversine =
-    Math.sin(deltaLatitude / 2) ** 2 +
-    Math.cos(fromLatitude) * Math.cos(toLatitude) * Math.sin(deltaLongitude / 2) ** 2;
-  return earthRadiusMeters * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
-};
+import { targetDistance } from "./AerospaceRadar";
 
 export function MissionPanel({
   mission,
   onClaim,
-  claiming = false
+  claiming = false,
+  onLocationChange
 }: {
   mission?: PublicObject;
   onClaim?: (location: ClaimLocation) => void;
   claiming?: boolean;
+  onLocationChange?: (location: ClaimLocation | null) => void;
 }) {
   const [location, setLocation] = useState<ClaimLocation | null>(null);
   const [locationError, setLocationError] = useState("");
+  const [claimReady, setClaimReady] = useState(false);
 
   useEffect(() => {
     setLocation(null);
+    setClaimReady(false);
+    onLocationChange?.(null);
     setLocationError("");
     if (!mission || !navigator.geolocation) {
       if (mission && !navigator.geolocation) {
@@ -45,6 +39,7 @@ export function MissionPanel({
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy
         });
+        onLocationChange?.({ latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy });
         setLocationError("");
       },
       (error) => {
@@ -53,7 +48,23 @@ export function MissionPanel({
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
     );
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [mission?.id]);
+  }, [mission?.id, onLocationChange]);
+
+  const distance = location && mission ? targetDistance(location, mission) : undefined;
+  const detectionRange = mission ? Math.max(mission.claimRadiusMeters * 4, mission.claimRadiusMeters + 25) : 1;
+  const proximity =
+    distance === undefined ? 0 : Math.max(0, Math.min(100, 100 - (distance / detectionRange) * 100));
+  const accurate = (location?.accuracy ?? Infinity) <= missionDefaults.maxGpsAccuracyMeters;
+  const inRange = Boolean(mission) && distance !== undefined && distance <= (mission?.claimRadiusMeters ?? 0) && accurate;
+
+  useEffect(() => {
+    if (!inRange) {
+      setClaimReady(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setClaimReady(true), missionDefaults.stablePresenceMs);
+    return () => window.clearTimeout(timer);
+  }, [inRange]);
 
   if (!mission) {
     return (
@@ -61,21 +72,15 @@ export function MissionPanel({
         <p className="flex items-center gap-2 text-lg font-semibold text-ivory">
           <Compass className="h-5 w-5 text-gold" /> Waiting for mission
         </p>
-        <p className="mt-2 text-sm leading-6 text-ivory/70">A new available object will be assigned when the game is running.</p>
+        <p className="mt-2 text-sm leading-6 text-ivory/70">Mission Control will assign the next available exploration target.</p>
       </div>
     );
   }
-
-  const distance = location ? distanceMeters(location, mission) : undefined;
-  const detectionRange = Math.max(mission.claimRadiusMeters * 4, mission.claimRadiusMeters + 25);
-  const proximity =
-    distance === undefined ? 0 : Math.max(0, Math.min(100, 100 - (distance / detectionRange) * 100));
-  const inRange = distance !== undefined && distance <= mission.claimRadiusMeters;
   const distanceLabel = distance === undefined ? "Waiting for GPS" : `${Math.round(distance)}m away`;
 
   return (
     <article className="overflow-hidden rounded-lg border border-gold/25 bg-black/[.22]">
-      {inRange ? (
+      {claimReady ? (
         <div className="relative">
           <img src={mission.imageUrl || "/mahdia-map.svg"} alt="" className="h-52 w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-obsidian/90 to-transparent p-4">
@@ -107,15 +112,15 @@ export function MissionPanel({
             <span className="inline-flex items-center gap-2">
               <View className="h-4 w-4 text-lagoon" /> Proximity
             </span>
-            <span className={inRange ? "text-gold" : "text-ivory/60"}>{inRange ? "In range" : distanceLabel}</span>
+            <span className={claimReady ? "text-cyan" : "text-ivory/60"}>{claimReady ? "GPS verified" : distanceLabel}</span>
           </p>
           <ProgressBar value={proximity} />
           <p className="mt-3 text-xs leading-5 text-ivory/60">
-            Claim radius: {mission.claimRadiusMeters}m. GPS accuracy: {location?.accuracy ? `${Math.round(location.accuracy)}m` : "pending"}.
+            Claim radius: {mission.claimRadiusMeters}m. GPS accuracy: {location?.accuracy ? `${Math.round(location.accuracy)}m` : "pending"}. {!accurate && location ? `Need ${missionDefaults.maxGpsAccuracyMeters}m accuracy or better.` : claimReady ? " Position confirmed." : inRange ? " Holding position to confirm..." : ""}
           </p>
         </div>
-        <PrimaryButton className="mt-5 w-full" onClick={() => location && onClaim?.(location)} disabled={!inRange || claiming || !onClaim}>
-          {claiming ? "Claiming..." : "Claim virtual item"}
+        <PrimaryButton className="mt-5 w-full" onClick={() => location && onClaim?.(location)} disabled={!claimReady || claiming || !onClaim}>
+          {claiming ? "Claiming target..." : claimReady ? "Claim item" : "Awaiting GPS verification"}
         </PrimaryButton>
         <LinkButton to="/leaderboard" className="mt-5 w-full">
           Leaderboard

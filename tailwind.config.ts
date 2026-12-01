@@ -8,23 +8,24 @@ export default {
         obsidian: "#07111f",
         navy: "#0c1d35",
         ink: "#101827",
-        gold: "#d9ad4f",
-        brass: "#a97828",
-        ivory: "#f5f0df",
-        lagoon: "#1ea7a8",
-        coral: "#e26352"
+        gold: "#7dd3fc",
+        brass: "#38bdf8",
+        ivory: "#edf7ff",
+        lagoon: "#22d3ee",
+        coral: "#fb7185",
+        cyan: "#67e8f9"
       },
       fontFamily: {
         display: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
         body: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
       },
       boxShadow: {
-        glow: "0 0 34px rgba(217, 173, 79, 0.26)",
+        glow: "0 0 34px rgba(34, 211, 238, 0.3)",
         glass: "0 24px 80px rgba(0, 0, 0, 0.28)"
       },
       backgroundImage: {
         "museum-grid":
-          "linear-gradient(rgba(217,173,79,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(217,173,79,.08) 1px, transparent 1px)"
+          "linear-gradient(rgba(103,232,249,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(103,232,249,.08) 1px, transparent 1px)"
       }
     }
   },

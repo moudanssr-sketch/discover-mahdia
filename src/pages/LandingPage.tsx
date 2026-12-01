@@ -37,8 +37,8 @@ export function LandingPage() {
             transition={{ delay: 0.16 }}
             className="mt-5 max-w-2xl text-base leading-8 text-ivory/75 sm:text-lg"
           >
-            A real-time multiplayer treasure hunt where visitors explore the gallery, reveal virtual heritage objects nearby,
-            learn Mahdia's history, and climb a live leaderboard.
+            An aerospace-inspired heritage mission where explorers navigate Mahdia, acquire nearby artifact targets,
+            preserve history, and rise through a live mission ranking.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -47,7 +47,7 @@ export function LandingPage() {
             className="mt-8 flex flex-col gap-3 sm:flex-row"
           >
             <LinkButton to="/game" className="border-gold bg-gold text-obsidian hover:bg-[#efc765]">
-              <Play className="h-4 w-4" /> Start Hunt <ArrowRight className="h-4 w-4" />
+              <Play className="h-4 w-4" /> Launch Mission <ArrowRight className="h-4 w-4" />
             </LinkButton>
             <LinkButton to="/instructions">
               <ScrollText className="h-4 w-4" /> Instructions
@@ -72,7 +72,7 @@ export function LandingPage() {
               <StatTile label="Online" value={state?.stats.connectedPlayers ?? 0} accent="coral" />
             </div>
             <p className="mt-4 flex items-center gap-2 text-sm text-ivory/60">
-              <Users className="h-4 w-4 text-lagoon" /> Scan the booth QR code to join on your phone.
+              <Users className="h-4 w-4 text-lagoon" /> Join from your phone, enable GPS, and acquire a target.
             </p>
           </div>
         </div>

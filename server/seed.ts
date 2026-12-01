@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid";
 import type { AdminObject, ObjectInput } from "../shared/types";
+import { missionDefaults } from "../shared/mission";
 
 export const slugify = (value: string) =>
   value
@@ -10,7 +11,7 @@ export const slugify = (value: string) =>
 
 export const createQrToken = () => nanoid(28);
 
-const defaultRadius = 25;
+const defaultRadius = missionDefaults.claimRadiusMeters;
 
 export const seedObjectInputs: ObjectInput[] = [
   {

@@ -158,7 +158,7 @@ app.post(
     const schema = z.object({
       latitude: z.coerce.number().min(-90).max(90),
       longitude: z.coerce.number().min(-180).max(180),
-      accuracy: z.coerce.number().min(0).optional()
+      accuracy: z.coerce.number().min(0).max(10_000).optional()
     });
     const result = await store.claimCurrentMission(playerId, schema.parse(request.body));
     if (result.ok) {

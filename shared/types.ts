@@ -72,6 +72,8 @@ export interface PublicObject {
   latitude: number;
   longitude: number;
   claimRadiusMeters: number;
+  positionX: number;
+  positionY: number;
   reservedPlayerId?: string;
   foundPlayerId?: string;
   foundAt?: string;

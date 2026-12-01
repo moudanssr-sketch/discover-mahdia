@@ -1,4 +1,4 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Radio, RefreshCw, Timer, Trophy, UserRound } from "lucide-react";
 import { api, clearPlayerSession, getPlayerSession, savePlayerSession } from "../api/client";
@@ -7,6 +7,7 @@ import { ActivityFeed } from "../components/ActivityFeed";
 import { DiscoveryCard } from "../components/DiscoveryCard";
 import { GalleryMap } from "../components/GalleryMap";
 import { MissionPanel } from "../components/MissionPanel";
+import { AerospaceRadar } from "../components/AerospaceRadar";
 import { TopNav } from "../components/TopNav";
 import { GlassPanel, PageFrame, PrimaryButton, ProgressBar, SecondaryButton, StatTile, formatTimer } from "../components/ui";
 import { gameStateKey } from "../hooks/useGameSocket";
@@ -17,6 +18,9 @@ export function GamePage() {
   const { data: state } = useQuery({ queryKey: gameStateKey, queryFn: api.state });
   const [session, setSession] = useState(getPlayerSession);
   const [nickname, setNickname] = useState("");
+  const [location, setLocation] = useState<ClaimLocation | null>(null);
+  const [selectedObjectId, setSelectedObjectId] = useState<string>();
+  const handleLocationChange = useCallback((nextLocation: ClaimLocation | null) => setLocation(nextLocation), []);
   const player = useMemo(
     () => state?.players.find((candidate) => candidate.id === session.playerId),
     [session.playerId, state?.players]
@@ -63,10 +67,10 @@ export function GamePage() {
           <GlassPanel className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[.2em] text-gold">
-                  <Radio className="h-4 w-4" /> {state?.game.status ?? "loading"}
+                <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[.2em] text-cyan">
+                  <Radio className="h-4 w-4" /> Mission Control · {state?.game.status ?? "loading"}
                 </p>
-                <h1 className="mt-2 text-3xl font-semibold text-ivory">Gallery Hunt</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-ivory">Mahdia Exploration Grid</h1>
               </div>
               <div className="flex items-center gap-3 text-right">
                 <Timer className="h-6 w-6 text-lagoon" />
@@ -87,7 +91,7 @@ export function GamePage() {
             </div>
           </GlassPanel>
 
-          <GalleryMap mapUrl={state?.game.mapUrl ?? "/mahdia-map.svg"} objects={state?.objects ?? []} />
+          <GalleryMap mapUrl={state?.game.mapUrl ?? "/mahdia-map.svg"} objects={state?.objects ?? []} missionId={mission?.id} selectedObjectId={selectedObjectId} onSelectObject={(object) => setSelectedObjectId(object.id)} />
 
           <GlassPanel className="p-5">
             <p className="mb-4 text-lg font-semibold text-ivory">Live Activity</p>
@@ -132,11 +136,18 @@ export function GamePage() {
                 <MissionPanel
                   mission={mission}
                   claiming={claimMutation.isPending}
+                  onLocationChange={handleLocationChange}
                   onClaim={(location) => {
                     claimMutation.mutate(location);
                   }}
                 />
               )}
+              <AerospaceRadar
+                objects={state?.objects ?? []}
+                location={location}
+                selectedObjectId={selectedObjectId ?? mission?.id}
+                onSelect={(object) => setSelectedObjectId(object.id)}
+              />
               {claimMutation.data && !claimMutation.data.ok && (
                 <p className="rounded-lg border border-coral/30 bg-coral/10 p-3 text-sm text-coral">{claimMutation.data.reason}</p>
               )}

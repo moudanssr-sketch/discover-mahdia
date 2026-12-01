@@ -25,8 +25,8 @@ export function GlassPanel({ children, className = "" }: PropsWithChildren<{ cla
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
       className={clsx(
-        "rounded-lg border border-white/10 bg-white/[.075] shadow-glass backdrop-blur-xl",
-        "ring-1 ring-gold/10",
+        "rounded-xl border border-cyan/15 bg-[#07182f]/75 shadow-glass backdrop-blur-xl",
+        "ring-1 ring-cyan/10",
         className
       )}
     >
@@ -40,8 +40,8 @@ export function PrimaryButton({ className, ...props }: ButtonHTMLAttributes<HTML
     <button
       {...props}
       className={clsx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-obsidian",
-        "transition hover:bg-[#efc765] focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-obsidian disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-cyan px-4 py-2 text-sm font-semibold text-[#031226] shadow-[0_0_24px_rgba(34,211,238,.25)]",
+        "transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-cyan focus:ring-offset-2 focus:ring-offset-obsidian disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
     />
@@ -53,8 +53,8 @@ export function SecondaryButton({ className, ...props }: ButtonHTMLAttributes<HT
     <button
       {...props}
       className={clsx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-gold/40 bg-white/[.07] px-4 py-2 text-sm font-semibold text-ivory",
-        "transition hover:border-gold/70 hover:bg-white/[.12] focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-obsidian disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-cyan/40 bg-white/[.07] px-4 py-2 text-sm font-semibold text-ivory",
+        "transition hover:border-cyan/70 hover:bg-cyan/10 focus:outline-none focus:ring-2 focus:ring-cyan focus:ring-offset-2 focus:ring-offset-obsidian disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
     />

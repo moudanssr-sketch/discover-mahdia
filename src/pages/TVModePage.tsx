@@ -19,9 +19,9 @@ export function TVModePage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[.22em] text-gold">
-                  <Radio className="h-4 w-4" /> Live TV Mode
+                  <Radio className="h-4 w-4" /> IEEE TSYP · Mission Broadcast
                 </p>
-                <h1 className="mt-2 text-6xl font-semibold text-ivory">Discover Mahdia</h1>
+                <h1 className="mt-2 text-6xl font-semibold text-ivory">Discover Mahdia <span className="text-cyan">Mission Control</span></h1>
               </div>
               <div className="text-right">
                 <p className="text-sm uppercase tracking-[.18em] text-ivory/60">Timer</p>
@@ -59,7 +59,7 @@ export function TVModePage() {
         </div>
         <div className="rounded-lg border border-white/10 bg-black/[.28] p-5">
           <p className="mb-4 flex items-center gap-2 text-xl font-semibold text-ivory">
-            <Trophy className="h-5 w-5 text-gold" /> Rankings
+              <Trophy className="h-5 w-5 text-cyan" /> Live Rankings
           </p>
           <LeaderboardList entries={state?.leaderboard.slice(0, 8) ?? []} />
         </div>
